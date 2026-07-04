@@ -24,6 +24,7 @@ import Blog from './pages/Blog';
 import Contact from './pages/Contact';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
@@ -50,7 +51,7 @@ function App() {
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/login" element={<Login />} />
-                  <Route path="*" element={<Navigate to="/" />} />
+                  <Route path="*" element={<NotFound />} />
                 </Routes>
               </main>
 
@@ -67,4 +68,5 @@ function App() {
   );
 }
 
+// Vercel build trigger
 export default App;
