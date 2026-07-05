@@ -31,4 +31,22 @@ router.post('/', (req, res) => {
   res.json({ reply });
 });
 
+router.post('/generate-description', (req, res) => {
+  const { name, category, audience } = req.body;
+  if (!name || !category || !audience) {
+    return res.status(400).json({ message: "Please provide business name, category, and target audience." });
+  }
+
+  const descriptions = [
+    `Welcome to ${name}, the premier provider of modern ${category} solutions. We are dedicated to delivering state-of-the-art services tailored specifically for ${audience}. By combining industry-leading expertise with customer-centric focus, ${name} ensures your digital identity is optimized for growth, user engagement, and scaling operations. Connect with us today to accelerate your business potential!`,
+    `At ${name}, we specialize in building top-tier ${category} ecosystems designed to scale. Our core mission is to empower ${audience} with responsive frontend interfaces, reliable backend systems, and custom digital marketing solutions. Whether you are launching a startup or optimizing an established company, ${name} provides the expertise and analytics you need to dominate the marketplace.`,
+    `Introducing ${name}—your strategic partner in modern ${category} automation. We help ${audience} establish a powerful digital identity while increasing transparency and project collaboration. Our dedicated consultants work side-by-side with your team to deliver clean code, premium branding designs, and high-impact AI agents. Elevate your presence and exceed your digital objectives with ${name}.`
+  ];
+
+  const index = name.length % descriptions.length;
+  const description = descriptions[index];
+
+  res.json({ description });
+});
+
 module.exports = router;

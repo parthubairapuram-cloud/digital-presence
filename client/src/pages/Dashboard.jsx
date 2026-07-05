@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useUI } from '../context/UIContext';
 import GlassCard from '../components/GlassCard';
-import { User as UserIcon, Settings, FolderKanban, MessageSquare, CreditCard, Bell, LogOut, CheckCircle2, Download, Send, Plus, Briefcase, Phone, Mail } from 'lucide-react';
+import { User as UserIcon, Settings, FolderKanban, MessageSquare, CreditCard, Bell, LogOut, CheckCircle2, Download, Send, Plus, Briefcase, Phone, Mail, Cpu } from 'lucide-react';
 import axios from 'axios';
 
 const Dashboard = () => {
@@ -25,6 +25,13 @@ const Dashboard = () => {
   const [newMessage, setNewMessage] = useState('');
 
   const [loading, setLoading] = useState(false);
+
+  // AI Generator states
+  const [aiName, setAiName] = useState('');
+  const [aiCategory, setAiCategory] = useState('');
+  const [aiAudience, setAiAudience] = useState('');
+  const [generatedDesc, setGeneratedDesc] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
 
   // Sync state values on user fetch
   useEffect(() => {
@@ -88,6 +95,25 @@ const Dashboard = () => {
       showToast('Support ticket sent successfully!');
     } catch (err) {
       showToast('Error sending message inquiry.', 'error');
+    }
+  };
+
+  const handleGenerateDescription = async (e) => {
+    e.preventDefault();
+    if (!aiName || !aiCategory || !aiAudience) return;
+    setAiLoading(true);
+    try {
+      const res = await axios.post('/chat/generate-description', {
+        name: aiName,
+        category: aiCategory,
+        audience: aiAudience
+      });
+      setGeneratedDesc(res.data.description);
+      showToast('Brand biography generated successfully!');
+    } catch (err) {
+      showToast('Error generating business description.', 'error');
+    } finally {
+      setAiLoading(false);
     }
   };
 
@@ -157,6 +183,16 @@ const Dashboard = () => {
               }`}
             >
               <MessageSquare size={16} /> Support Tickets ({messages.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('ai-tools')}
+              className={`flex items-center gap-2.5 p-3.5 rounded-2xl text-xs font-bold text-left transition-all ${
+                activeTab === 'ai-tools'
+                  ? 'bg-gradient-to-r from-primary-600 to-secondary-500 text-white shadow-md'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              <Cpu size={16} /> AI Branding Assistant
             </button>
             <button
               onClick={() => setActiveTab('settings')}
@@ -411,6 +447,77 @@ const Dashboard = () => {
                   </button>
                 </form>
               </GlassCard>
+            )}
+
+            {/* TAB 5: AI TOOLS */}
+            {activeTab === 'ai-tools' && (
+              <div className="flex flex-col gap-6 animate-fade-in">
+                <GlassCard className="p-6 md:p-8 bg-white/70 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/50 shadow-md">
+                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div className="w-10 h-10 rounded-xl bg-primary-500/10 text-primary-500 border border-primary-500/20 flex items-center justify-center shrink-0">
+                      <Cpu size={20} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">AI Business Description Generator</h3>
+                      <p className="text-[10px] text-slate-500">Generate professional copy and brand bios powered by digital marketing models.</p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleGenerateDescription} className="flex flex-col gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Business Name</label>
+                        <input
+                          type="text"
+                          required
+                          value={aiName}
+                          onChange={(e) => setAiName(e.target.value)}
+                          placeholder="e.g. Acme Tech Solutions"
+                          className="px-3.5 py-2.5 bg-slate-100/50 dark:bg-slate-850/40 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-primary-500 text-slate-850 dark:text-slate-100 font-medium"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Business Category</label>
+                        <input
+                          type="text"
+                          required
+                          value={aiCategory}
+                          onChange={(e) => setAiCategory(e.target.value)}
+                          placeholder="e.g. Modern Web Development Agency"
+                          className="px-3.5 py-2.5 bg-slate-100/50 dark:bg-slate-850/40 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-primary-500 text-slate-855 dark:text-slate-100 font-medium"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Target Audience</label>
+                      <input
+                        type="text"
+                        required
+                        value={aiAudience}
+                        onChange={(e) => setAiAudience(e.target.value)}
+                        placeholder="e.g. Small business owners, local startups"
+                        className="px-3.5 py-2.5 bg-slate-100/50 dark:bg-slate-850/40 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:border-primary-500 text-slate-855 dark:text-slate-100 font-medium"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={aiLoading}
+                      className="btn-primary w-full py-3 text-xs font-semibold shadow-glow-primary mt-2 flex items-center justify-center gap-2"
+                    >
+                      {aiLoading ? 'Generating Biography...' : 'Generate Description'}
+                    </button>
+                  </form>
+
+                  {generatedDesc && (
+                    <div className="mt-8 p-5 rounded-2xl bg-primary-500/5 border border-primary-500/10">
+                      <h4 className="font-bold text-xs text-primary-500 uppercase tracking-wider mb-2">Generated Brand Copy</h4>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{generatedDesc}</p>
+                    </div>
+                  )}
+                </GlassCard>
+              </div>
             )}
 
           </div>
